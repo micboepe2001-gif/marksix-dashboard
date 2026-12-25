@@ -15,6 +15,12 @@ jobs:
           distribution: temurin
           java-version: 17
 
+      - name: 安装Android SDK组件
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0" "platform-tools"
+
       - name: 生成WebView安卓项目
         run: |
           mkdir -p app/src/main/java/com/marksix/dashboard
@@ -97,12 +103,10 @@ jobs:
           include ':app'
           GRADLE
 
-      - name: 构建APK
-        run: |
-          echo "ANDROID_HOME=$ANDROID_HOME"
-          echo "SDK路径:"
-          ls $ANDROID_HOME/platforms 2>/dev/null || echo "无platforms"
-          gradle assembleDebug --no-daemon --stacktrace
+      - name: 构建APK (用gradle-build-action自动装Gradle)
+        uses: gradle/gradle-build-action@v2
+        with:
+          arguments: assembleDebug --no-daemon --stacktrace
 
       - name: 上传APK
         uses: actions/upload-artifact@v4
