@@ -1,0 +1,9 @@
+{
+  "name": "六合彩预测看板",
+  "short_name": "六合彩",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#0d1117",
+  "theme_color": "#3ddc97",
+  "icons": []
+}

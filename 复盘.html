@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-HK">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>香港复盘</title>
+  <style>
+    :root {
+      --bg:#0d1117; --bg2:#161b22; --card:#1c2333; --card2:#232c42; --line:#303b54;
+      --text:#e8ecf4; --muted:#8b96ad; --accent:#3ddc97; --accent2:#5b9dff;
+      --hit:#ffcf5c; --hit-special:#ff5c7a; --gold:#f5c15c;
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:'PingFang SC','Microsoft YaHei',-apple-system,sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
+    .wrap { max-width:1180px; margin:0 auto; padding:28px 18px 60px; }
+    .top { display:flex; justify-content:space-between; align-items:center; margin-bottom:22px; padding-bottom:16px; border-bottom:1px solid var(--line); }
+    .top h2 { margin:0; font-size:26px; letter-spacing:1px; }
+    .top h2 b { color:var(--accent); }
+    .tabs a { margin-left:18px; color:var(--accent2); text-decoration:none; font-weight:600; font-size:15px; padding:6px 14px; border-radius:8px; }
+    .tabs a:hover { background:var(--card2); }
+    .card { background:linear-gradient(180deg,var(--card),var(--bg2)); border:1px solid var(--line); border-radius:16px; padding:20px 22px; margin-bottom:16px; box-shadow:0 6px 20px rgba(0,0,0,.35); }
+    .card-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:16px; }
+    .stack { display:flex; flex-direction:column; gap:16px; }
+    .ball { display:inline-flex; width:40px; height:40px; border-radius:50%; background:radial-gradient(circle at 30% 30%,#4aa3ff,#1d5fbf); color:#fff; align-items:center; justify-content:center; margin:0 6px 8px 0; font-weight:800; font-size:17px; box-shadow:0 3px 8px rgba(0,0,0,.4); }
+    .ball.special { background:radial-gradient(circle at 30% 30%,#ff7a95,#c02444); outline:3px solid var(--gold); outline-offset:2px; }
+    .ball.hit { background:radial-gradient(circle at 30% 30%,#ffd76e,#c8920a); color:#3a2700; }
+    .ball.hit-special { background:radial-gradient(circle at 30% 30%,#ff8aa5,#c02444); }
+    .muted { color:var(--muted); font-size:13px; }
+    .pool-row { margin-top:8px; font-size:15px; color:var(--text); line-height:1.9; }
+    .pool-label { color:var(--gold); font-weight:700; margin-right:6px; }
+    .pool-num { display:inline-block; min-width:30px; padding:1px 6px; border-radius:6px; background:#2b3550; text-align:center; margin:2px 4px 2px 0; font-weight:700; font-size:14px; }
+    .pool-hit { background:#ffcf5c; color:#3a2700; }
+    .pool-meta { color:var(--muted); font-size:13px; }
+    table { width:100%; border-collapse:collapse; background:transparent; }
+    th, td { padding:11px 10px; border-bottom:1px solid var(--line); text-align:left; font-size:14px; }
+    th { color:var(--gold); font-size:13px; }
+    tr:hover td { background:rgba(91,157,255,.06); }
+    .picker { display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+    .picker select, .picker button { font-size:18px; padding:8px 16px; border:1px solid var(--line); border-radius:10px; background:var(--card2); color:var(--text); }
+    .picker button { background:var(--accent); color:#06281c; font-weight:800; cursor:pointer; border:none; }
+    .picker label { font-size:20px; font-weight:800; }
+    .copy-btn { background:var(--accent); color:#06281c; border:none; border-radius:10px; padding:8px 16px; font-size:14px; font-weight:800; cursor:pointer; transition:.15s; }
+    .copy-btn:hover { filter:brightness(1.1); }
+    .copy-btn.copied { background:var(--gold); }
+    .big-num { font-size:22px; font-weight:800; }
+    .section-title { font-size:18px; font-weight:800; color:var(--accent); margin:26px 0 14px; }
+    @media (max-width: 768px) {
+      .top h2 { font-size:20px; }
+      .ball { width:34px; height:34px; font-size:15px; }
+    }
+  </style>
+<link rel="manifest" href="manifest.json"></head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <h2>🎯 <b>六合彩</b> 本地预测看板</h2>
+      <div class="tabs">
+        <a href="index.html" style="background:var(--accent);color:#06281c">🇭🇰 香港</a>
+        <a href="新澳门预测.html" >🇲🇴 新澳门</a>
+        <a href="复盘.html">复盘</a>
+      </div>
+    </div>
+    <div class='card'><b>策略总览</b><table style='margin-top:8px'><thead><tr><th>策略</th><th>次数</th><th>平均命中</th><th>命中率6</th><th>命中率10</th><th>命中率14</th><th>命中率20</th><th>特别号</th><th>≥1命中</th><th>≥2命中</th></tr></thead><tbody><tr><td colspan='10'>暂无复盘数据</td></tr></tbody></table></div><div class='card'><b>最近复盘</b><table style='margin-top:8px'><thead><tr><th>期号</th><th>策略</th><th>命中数</th><th>命中率</th><th>特别号</th></tr></thead><tbody><tr><td colspan='5'>暂无复盘记录</td></tr></tbody></table></div>
+  </div>
+  <script>
+    function copyText(btn, text) {
+      navigator.clipboard.writeText(text).then(() => {
+        var old = btn.textContent;
+        btn.textContent = '已复制 ✓';
+        btn.classList.add('copied');
+        setTimeout(() => { btn.textContent = old; btn.classList.remove('copied'); }, 1500);
+      });
+    }
+  </script>
+</body>
+</html>
