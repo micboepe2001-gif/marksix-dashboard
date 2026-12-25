@@ -100,6 +100,21 @@ jobs:
           GRADLE
 
           cat > settings.gradle << 'GRADLE'
+          pluginManagement {
+            repositories {
+              google()
+              mavenCentral()
+              gradlePluginPortal()
+            }
+          }
+          dependencyResolutionManagement {
+            repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+            repositories {
+              google()
+              mavenCentral()
+            }
+          }
+          rootProject.name = 'marksix-dashboard'
           include ':app'
           GRADLE
 
