@@ -1,0 +1,39 @@
+name: 每日更新预测看板
+
+# 每天香港开奖后(晚上9点)自动跑一次，新澳门天天开也一并更新
+on:
+  schedule:
+    - cron: '0 14 * * *'   # UTC 14:00 = 北京时间 22:00
+  workflow_dispatch:        # 也支持手动点按钮触发
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write       # 允许推回仓库
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 抓最新开奖 + 生成预测
+        run: |
+          python update_from_api.py
+          python update_macau.py
+          python marksix_local.py sync --source csv --csv Mark_Six.csv --no-require-continuity
+          python marksix_local.py --db marksix_macau.db sync --source csv --csv Mark_Six_Macau.csv --no-require-continuity
+          python build_site.py
+
+      - name: 推回根目录
+        run: |
+          cp site/index.html ./index.html
+          cp site/新澳门预测.html ./新澳门预测.html
+          cp site/复盘.html ./复盘.html
+          cp site/manifest.json ./manifest.json
+          git config user.name "dashboard-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add *.html manifest.json
+          git commit -m "自动更新预测 $(date -u '+%Y-%m-%d %H:%M')" || echo "无变化"
+          git push
