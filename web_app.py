@@ -131,7 +131,7 @@ def _layout(title: str, body: str, game: str = "hk", static_mode: bool = False) 
         <a href=\"{link_review}\">复盘</a>
       </div>
     </div>
-    {body}
+    <div id="main-content"><!--MSX-BODY-START-->{body}<!--MSX-BODY-END--></div>
   </div>
   <script>
     function copyText(btn, text) {{
@@ -147,7 +147,7 @@ def _layout(title: str, body: str, game: str = "hk", static_mode: bool = False) 
 </html>"""
 
 
-def render_home(db_path: str, issue_no: str = "", game: str = "hk") -> str:
+def render_home(db_path: str, issue_no: str = "", game: str = "hk", static_mode: bool = False) -> str:
     conn = connect_db(db_path)
     init_db(conn)
     latest = get_latest_draw(conn)
@@ -204,13 +204,21 @@ def render_home(db_path: str, issue_no: str = "", game: str = "hk") -> str:
         f"<option value='{html.escape(i)}' {'selected' if i == selected_issue else ''}>{html.escape(i)}</option>"
         for i in issues
     )
-    picker_html = (
-        "<div class='card'><form method='get' action='/' class='picker'>"
-        "<label>选择开奖期数：</label>"
-        f"<select name='issue'>{options_html}</select>"
-        "<button type='submit'>查看</button>"
-        "</form></div>"
-    )
+    if static_mode:
+        picker_html = (
+            "<div class='card'><div class='picker'>"
+            "<label>选择开奖期数：</label>"
+            f"<select onchange=\"showIssue(this.value)\">{options_html}</select>"
+            "</div></div>"
+        )
+    else:
+        picker_html = (
+            "<div class='card'><form method='get' action='/' class='picker'>"
+            "<label>选择开奖期数：</label>"
+            f"<select name='issue'>{options_html}</select>"
+            "<button type='submit'>查看</button>"
+            "</form></div>"
+        )
 
     draw_html = "<div class='card'>暂无该期开奖数据</div>"
     winning_main: set[int] = set()
@@ -367,7 +375,7 @@ def render_home(db_path: str, issue_no: str = "", game: str = "hk") -> str:
         + "</div>"
         + next_section
     )
-    return _layout(("新澳门预测看板" if game == "macau" else "香港预测看板"), body, game=game)
+    return _layout(("新澳门预测看板" if game == "macau" else "香港预测看板"), body, game=game, static_mode=static_mode)
 
 
 def render_review(db_path: str, game: str = "hk") -> str:
