@@ -61,7 +61,7 @@ def _layout(title: str, body: str, game: str = "hk", static_mode: bool = False) 
     tab_hk = 'style="background:var(--accent);color:#06281c"' if game == "hk" else ""
     tab_macau = 'style="background:var(--accent2);color:#061628"' if game == "macau" else ""
     if static_mode:
-        link_hk = "香港预测.html"
+        link_hk = "index.html"
         link_macau = "新澳门预测.html"
         link_review = "复盘.html"
     else:
@@ -213,7 +213,7 @@ def render_home(db_path: str, issue_no: str = "", game: str = "hk", static_mode:
         )
     else:
         picker_html = (
-            "<div class='card'><form method='get' action='/' class='picker'>"
+            f"<div class='card'><form method='get' action='/?game={game}' class='picker'>"
             "<label>选择开奖期数：</label>"
             f"<select name='issue'>{options_html}</select>"
             "<button type='submit'>查看</button>"
@@ -455,7 +455,7 @@ def render_issue_review(db_path: str, issue_no: str, game: str = "hk") -> str:
         for i in issues
     )
     form_html = (
-        "<div class='card'><form method='get' action='/review'>"
+        f"<div class='card'><form method='get' action='/review?game={game}'>"
         "<label><b>选择开奖期数：</b></label> "
         f"<select name='issue'>{options_html}</select> "
         "<button type='submit'>查看</button>"
@@ -503,8 +503,22 @@ def render_issue_review(db_path: str, issue_no: str, game: str = "hk") -> str:
 DB_MACAU = "marksix_macau.db"
 
 
-def _resolve_db(query: dict) -> str:
-    game = (query.get("game") or ["hk"])[0]
+def _parse_cookie_game(cookie_header: str) -> str:
+    for part in (cookie_header or "").split(";"):
+        k, _, v = part.strip().partition("=")
+        if k == "game" and v in ("hk", "macau"):
+            return v
+    return "hk"
+
+
+def _resolve_game(query: dict, cookie_header: str) -> str:
+    if "game" in query and query["game"]:
+        g = query["game"][0]
+        return g if g in ("hk", "macau") else "hk"
+    return _parse_cookie_game(cookie_header)
+
+
+def _resolve_db(game: str) -> str:
     return DB_MACAU if game == "macau" else DB_PATH_DEFAULT
 
 
@@ -514,28 +528,34 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:  # noqa: N802
         parsed = urlparse(self.path)
         query = parse_qs(parsed.query)
-        db = _resolve_db(query)
+        cookie_header = self.headers.get("Cookie", "")
+        game = _resolve_game(query, cookie_header)
+        db = _resolve_db(game)
+        set_game = game if "game" in query else None
         if parsed.path == "/":
             issue = (query.get("issue") or [""])[0]
-            game = (query.get("game") or ["hk"])[0]
-            self._send_html(render_home(db, issue_no=issue, game=game))
+            self._send_html(render_home(db, issue_no=issue, game=game), set_game=set_game)
             return
         if parsed.path == "/review":
             issue = (query.get("issue") or [""])[0]
-            game = (query.get("game") or ["hk"])[0]
             if issue:
-                self._send_html(render_issue_review(db, issue, game=game))
+                self._send_html(render_issue_review(db, issue, game=game), set_game=set_game)
             else:
-                self._send_html(render_review(db, game=game))
+                self._send_html(render_review(db, game=game), set_game=set_game)
             return
         self.send_response(404)
         self.end_headers()
 
-    def _send_html(self, content: str) -> None:
+    def _send_html(self, content: str, set_game: str | None = None) -> None:
         encoded = content.encode("utf-8")
         self.send_response(200)
         self.send_header("Content-Type", "text/html; charset=utf-8")
         self.send_header("Content-Length", str(len(encoded)))
+        self.send_header("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0")
+        self.send_header("Pragma", "no-cache")
+        self.send_header("Expires", "0")
+        if set_game:
+            self.send_header("Set-Cookie", f"game={set_game}; Path=/; Max-Age=2592000")
         self.end_headers()
         self.wfile.write(encoded)
 
