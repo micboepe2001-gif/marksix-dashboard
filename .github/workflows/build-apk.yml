@@ -1,7 +1,7 @@
 name: 构建APK
 
 on:
-  workflow_dispatch:   # 手动在Actions页面点按钮触发
+  workflow_dispatch:
 
 jobs:
   build:
@@ -14,9 +14,6 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-
-      - name: 设置Android SDK
-        uses: android-actions/setup-android@v3
 
       - name: 生成WebView安卓项目
         run: |
@@ -100,9 +97,12 @@ jobs:
           include ':app'
           GRADLE
 
-      - name: 用Gradle构建APK
+      - name: 构建APK
         run: |
-          gradle assembleDebug --no-daemon
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          echo "SDK路径:"
+          ls $ANDROID_HOME/platforms 2>/dev/null || echo "无platforms"
+          gradle assembleDebug --no-daemon --stacktrace
 
       - name: 上传APK
         uses: actions/upload-artifact@v4
